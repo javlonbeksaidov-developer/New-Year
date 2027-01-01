@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="uz">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Yangi yil 2027 mushakbozligi</title>
+    <meta property="og:title" content="Sizga yangi yil tabrigi bor 🎆">
+    <meta property="og:description" content="2027-yil bilan! Ochib koʻring.">
+    <meta name="claude:search"
+        content="Interactive New Year 2027 greeting in Uzbek. Glowing particles assemble into 2027 or any typed name under a night sky, and tapping launches fireworks.">
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0
+        }
+
+        body {
+            background: #07102b;
+            color: #fff4d6;
+            font-family: Unbounded, system-ui, sans-serif;
+            overflow: hidden
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            background: linear-gradient(#040a1f, #07102b 55%, #1b2a63)
+        }
+
+        .ui {
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            pointer-events: none;
+            padding: 28px 16px;
+            box-sizing: border-box
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.2rem, 4.5vw, 2.4rem);
+            font-weight: 800;
+            text-shadow: 0 0 24px #ffb84d
+        }
+
+        p {
+            margin: 10px 0 0;
+            font-size: .75rem;
+            opacity: .75
+        }
+
+        .bar {
+            pointer-events: auto;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+
+        input,
+        button {
+            font: 500 .85rem Unbounded, system-ui, sans-serif;
+            border-radius: 40px;
+            padding: 12px 18px;
+            border: 1px solid #ffcf6e88
+        }
+
+        input {
+            background: #07102bcc;
+            color: #fff4d6;
+            width: min(230px, 70vw)
+        }
+
+        button {
+            background: #ffcf6e;
+            color: #1a1200;
+            cursor: pointer
+        }
+
+        select {
+            font: 500 .75rem Unbounded, system-ui, sans-serif;
+            border-radius: 40px;
+            padding: 10px;
+            background: #07102b;
+            color: #fff4d6;
+            border: 1px solid #ffcf6e88
+        }
+
+        .tools {
+            margin-top: 8px
+        }
+
+        .tools button {
+            background: #07102bcc;
+            color: #fff4d6;
+            font-size: .72rem;
+            padding: 10px 14px
+        }
+
+        .tools button[aria-pressed=true] {
+            background: #ffcf6e;
+            color: #1a1200
+        }
+
+        #left {
+            font-size: .7rem;
+            margin-top: 8px;
+            color: #ffcf6e
+        }
+
+        :focus-visible {
+            outline: 3px solid #7ef0ff;
+            outline-offset: 2px
+        }
+
+        .ui {
+            height: 100dvh;
+            padding: 18px 10px
+        }
+
+        input,
+        select {
+            font-size: 16px
+        }
+
+        button,
+        select {
+            min-height: 44px;
+            touch-action: manipulation
+        }
+
+        @media(max-width:600px) {
+            .bar {
+                width: 100%;
+                gap: 6px
+            }
+
+            #name {
+                width: 100%;
+                box-sizing: border-box;
+                text-align: center
+            }
+
+            #go,
+            #wish,
+            #share {
+                flex: 1;
+                font-size: .68rem;
+                padding: 10px 6px
+            }
+
+            .tools {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .tools select {
+                width: 100%
+            }
+
+            #show {
+                grid-column: 1/-1
+            }
+
+            #left {
+                font-size: .6rem
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="c" aria-label="2027 yozuvi va mushakbozlik animatsiyasi"></canvas>
+    <div class="ui">
+        <div>
+            <h1>Yangi yilingiz muborak!</h1>
+            <p>Mushak otish uchun osmonga bosing</p>
+            <div id="left"></div>
+        </div>
+        <div>
+            <div class="bar">
+                <input id="name" maxlength="12" placeholder="Ismingizni yozing" aria-label="Ism">
+                <button id="go">Yulduzlarga yozish</button>
+                <button id="wish">Tilak uchirish</button>
+                <button id="share">Ulashish</button>
+            </div>
+            <div class="bar tools">
+                <select id="type" aria-label="Mushak turi">
+                    <option value="mix">Aralash mushak</option>
+                    <option value="ball">Shar</option>
+                    <option value="heart">Yurak</option>
+                    <option value="star">Yulduz</option>
+                    <option value="willow">Majnuntol</option>
+                </select>
+                <select id="theme" aria-label="Rang">
+                    <option value="0">Oltin</option>
+                    <option value="150">Muz</option>
+                    <option value="290">Pushti</option>
+                    <option value="80">Zumrad</option>
+                    <option value="rain">Kamalak</option>
+                </select>
+                <button id="music" aria-pressed="false">Musiqa</button>
+                <button id="snow" aria-pressed="false">Qor</button>
+                <button id="show">Katta salyut</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const c = document.getElementById('c'), x = c.getContext('2d'), inp = document.getElementById('name');
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let W, H, dots = [], sparks = [], rockets = [], stars = [], word = '2027', timer;
+        const mouse = { x: -999, y: -999 }, R = (a, b) => a + Math.random() * (b - a);
+
+        function shape(text) {
+            const o = document.createElement('canvas'); o.width = W; o.height = H;
+            const g = o.getContext('2d');
+            g.font = '800 100px Unbounded, sans-serif';
+            const size = Math.min(100 * W * .86 / g.measureText(text).width, H * .3);
+            g.font = `800 ${size}px Unbounded, sans-serif`;
+            g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W / 2, H * .47);
+            const d = g.getImageData(0, 0, W, H).data, step = Math.max(4, Math.round(size / 34)), pts = [];
+            for (let y = 0; y < H; y += step)for (let i = 0; i < W; i += step)if (d[(y * W + i) * 4 + 3] > 128) pts.push([i, y]);
+            pts.sort(() => Math.random() - .5);
+            dots = pts.map((p, i) => {
+                const q = dots[i] || { x: R(0, W), y: R(0, H), vx: 0, vy: 0 };
+                q.tx = p[0]; q.ty = p[1]; q.r = step * .33; q.h = R(28, 52); q.p = R(0, 6.28);
+                if (calm) { q.x = q.tx; q.y = q.ty }
+                return q;
+            });
+        }
+        function resize() {
+            W = c.width = innerWidth; H = c.height = innerHeight;
+            stars = Array.from({ length: Math.min(220, W * H / 5000) }, () => [R(0, W), R(0, H), R(.3, 1.4), R(0, 6.28)]);
+            shape(word);
+        }
+        function burst(px, py) {
+            const hue = R(0, 360);
+            let k = $('type').value;
+            if (k === 'mix') k = ['ball', 'heart', 'star', 'willow'][Math.random() * 4 | 0];
+            for (let i = 0; i < 90; i++) {
+                const a = i / 90 * 6.283;
+                let vx, vy, s = R(1, 6.5);
+                if (k === 'heart') { vx = 16 * Math.sin(a) ** 3 * .32; vy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * .32 }
+                else { if (k === 'star') s = 3 + 3 * Math.abs(Math.cos(a * 2.5)) ** 3; vx = Math.cos(a) * s; vy = Math.sin(a) * s }
+                sparks.push({ x: px, y: py, vx, vy, life: 1, h: k === 'willow' ? 42 : k === 'heart' ? 345 : hue + R(-20, 20), d: k === 'willow' ? .006 : .014 });
+            }
+            boom();
+            for (const d of dots) {
+                const dx = d.x - px, dy = d.y - py, l = Math.hypot(dx, dy);
+                if (l < 120 && !calm) { d.vx += dx / (l + 1) * 9; d.vy += dy / (l + 1) * 9 }
+            }
+        }
+        function launch(tx = R(W * .1, W * .9), ty = R(H * .1, H * .45)) {
+            rockets.push({ x: tx + R(-60, 60), y: H, sx: 0, tx, ty, t: 0 });
+            const r = rockets[rockets.length - 1]; r.sx = r.x;
+        }
+        function frame(t) {
+            x.clearRect(0, 0, W, H);
+            x.fillStyle = '#fff';
+            for (const s of stars) { x.globalAlpha = .35 + .35 * Math.sin(t / 700 + s[3]); x.fillRect(s[0], s[1], s[2], s[2]) }
+            x.globalCompositeOperation = 'lighter'; x.globalAlpha = 1;
+            for (const d of dots) {
+                d.vx = (d.vx + (d.tx - d.x) * .012) * .9; d.vy = (d.vy + (d.ty - d.y) * .012) * .9;
+                const dx = d.x - mouse.x, dy = d.y - mouse.y, l = Math.hypot(dx, dy);
+                if (l < 70) { d.vx += dx / (l + 1) * 2.5; d.vy += dy / (l + 1) * 2.5 }
+                d.x += d.vx; d.y += d.vy;
+                x.fillStyle = `hsl(${theme === 'rain' ? d.tx / W * 360 + t / 20 : d.h + +theme} 100% ${66 + 18 * Math.sin(t / 300 + d.p)}%)`;
+                x.beginPath(); x.arc(d.x, d.y, d.r, 0, 6.283); x.fill();
+            }
+            rockets = rockets.filter(r => {
+                r.t += .022;
+                const e = 1 - (1 - r.t) ** 2, px = r.sx + (r.tx - r.sx) * e, py = H + (r.ty - H) * e;
+                sparks.push({ x: px, y: py, vx: R(-.3, .3), vy: 1, life: .4, h: 42 });
+                if (r.t >= 1) { burst(r.tx, r.ty); return false }
+                return true;
+            });
+            sparks = sparks.filter(s => {
+                s.vx *= .97; s.vy = s.vy * .97 + .05;
+                x.strokeStyle = `hsl(${s.h} 100% 65% / ${Math.max(s.life, 0)})`; x.lineWidth = 2;
+                x.beginPath(); x.moveTo(s.x, s.y); s.x += s.vx; s.y += s.vy; x.lineTo(s.x - s.vx * 3, s.y - s.vy * 3); x.stroke();
+                return (s.life -= s.d || .014) > 0;
+            });
+            x.globalCompositeOperation = 'source-over';
+            if (snowing) { x.fillStyle = '#fffc'; for (const f of flakes) { f.y = (f.y + f.v) % 1; f.x = (f.x + Math.sin(t / 900 + f.v * 9e3) * .0004 + 1) % 1; x.beginPath(); x.arc(f.x * W, f.y * H, f.v * 900, 0, 6.283); x.fill() } }
+            x.textAlign = 'center'; x.font = '500 11px Unbounded, sans-serif';
+            lanterns = lanterns.filter(l => {
+                l.y -= .7; const lx = l.x + Math.sin(t / 800 + l.x) * 14;
+                x.shadowColor = '#ff9a3c'; x.shadowBlur = 30; x.fillStyle = '#ffad4d';
+                x.beginPath(); x.roundRect(lx - 14, l.y - 20, 28, 36, [14, 14, 5, 5]); x.fill();
+                x.shadowBlur = 0; x.fillStyle = '#fff4d6'; x.fillText(l.text, lx, l.y + 32);
+                return l.y > -50;
+            });
+            requestAnimationFrame(frame);
+        }
+        const $ = id => document.getElementById(id);
+        let theme = '0', snowing = false, lanterns = [], ac, song, note = 0;
+        const flakes = Array.from({ length: 130 }, () => ({ x: Math.random(), y: Math.random(), v: R(.0006, .003) }));
+        function tone(f, len, vol) {
+            const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+            o.type = 'triangle'; o.frequency.value = f;
+            g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(.001, n + len);
+            o.connect(g).connect(ac.destination); o.start(); o.stop(n + len);
+        }
+        function boom() { if (song) { tone(R(60, 110), .5, .12); tone(R(900, 1600), .15, .02) } }
+        // Jingle Bells (xalq mulki boʻlgan kuy)
+        const tune = 'EEE-EEE-EGCDE---FFFFFEEEEDDED-G-';
+        const hz = { C: 523, D: 587, E: 659, F: 698, G: 784 };
+        $('music').onclick = e => {
+            if (song) { clearInterval(song); song = null }
+            else {
+                ac = ac || new AudioContext(); ac.resume(); note = 0;
+                song = setInterval(() => { const n = tune[note++ % tune.length]; if (hz[n]) tone(hz[n], .35, .1) }, 230)
+            }
+            e.target.setAttribute('aria-pressed', !!song);
+        };
+        $('snow').onclick = e => { snowing = !snowing; e.target.setAttribute('aria-pressed', snowing) };
+        $('theme').onchange = e => theme = e.target.value;
+        $('show').onclick = () => { for (let i = 0; i < 30; i++)setTimeout(launch, i * 180) };
+        $('wish').onclick = () => { lanterns.push({ x: R(W * .2, W * .8), y: H * .85, text: inp.value.trim() || 'Baxt' }); inp.value = '' };
+        function countdown() {
+            const s = Math.max(0, (new Date(2028, 0, 1) - Date.now()) / 1000 | 0);
+            $('left').textContent = `2028-yilgacha: ${s / 86400 | 0} kun ${s / 3600 % 24 | 0} soat ${s / 60 % 60 | 0} daqiqa ${s % 60} soniya`;
+        }
+        countdown(); setInterval(countdown, 1000);
+        function write() {
+            inp.blur(); word = inp.value.trim() || '2027'; shape(word);
+            for (let i = 0; i < 5; i++)setTimeout(launch, i * 220);
+            clearTimeout(timer);
+            if (word !== '2027') timer = setTimeout(() => { word = friend || '2027'; shape(word) }, 6000);
+        }
+        document.getElementById('go').onclick = write;
+        inp.onkeydown = e => { if (e.key === 'Enter') write() };
+        c.onpointerdown = e => launch(e.clientX, e.clientY);
+        c.onpointermove = e => { mouse.x = e.clientX; mouse.y = e.clientY };
+        c.onpointerleave = c.onpointerup = () => { mouse.x = mouse.y = -999 };
+        let lastW = innerWidth;
+        addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; resize() } else { H = c.height = innerHeight; W = c.width = innerWidth; if (document.activeElement !== inp) shape(word) } });
+        const friend = (new URLSearchParams(location.search).get('ism') || '').slice(0, 12);
+        if (friend) { word = friend; document.querySelector('h1').textContent = friend + ', yangi yilingiz muborak!' }
+        $('share').onclick = async e => {
+            const u = new URL(location.href), n = inp.value.trim();
+            n ? u.searchParams.set('ism', n) : u.searchParams.delete('ism');
+            try {
+                if (navigator.share) await navigator.share({ title: 'Yangi yil tabrigi', url: u.href });
+                else { await navigator.clipboard.writeText(u.href); e.target.textContent = 'Nusxalandi' }
+            } catch (err) { }
+        };
+        resize();
+        document.fonts.load('800 100px Unbounded').then(() => shape(word)).catch(() => { });
+        if (!calm) setInterval(() => { if (!document.hidden) launch() }, 1100);
+        requestAnimationFrame(frame);
+    </script>
+</body>
+
+</html>
